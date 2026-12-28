@@ -67,35 +67,81 @@
   };
 
   // ---- ホーム画面 ----
+  // 選択の状態。ページを開いている間は、出題画面から戻っても残る
+  const excluded = new Set(); // 選択から外した問題の id
+  const opened = new Set(); // 一覧を開いている章の id
+  let shuffled = false;
+
   function home() {
-    const all = chapters.flatMap((c) => c.questions);
-    const selected = new Set(chapters.map((c) => c.id));
-    const random = el("input", { type: "checkbox" });
-    const picked = () => chapters.filter((c) => selected.has(c.id)).flatMap((c) => c.questions);
-    const start = (list) => list.length && quiz(random.checked ? shuffle(list) : list);
+    const picked = () => chapters.flatMap((c) => c.questions).filter((q) => !excluded.has(q.id));
+    const start = (list) => quiz(shuffled ? shuffle(list) : list);
     const isWeak = (q) => records[q.id] && records[q.id].last === false;
+    const setPicked = (questions, on) => questions.forEach((q) => (on ? excluded.delete(q.id) : excluded.add(q.id)));
 
-    const list = el("div", { className: "card" }, el("div", { className: "sub", textContent: "出題する章" }));
-    chapters.forEach((c) => {
-      const check = el("input", { type: "checkbox", checked: true });
-      check.onchange = () => (check.checked ? selected.add(c.id) : selected.delete(c.id));
+    const refreshers = [];
+    const refresh = () => refreshers.forEach((f) => f());
+
+    // 章のチェックでまとめて、一覧を開けば1問ずつ選べる
+    const chapterCard = (c) => {
+      const check = el("input", { type: "checkbox" });
+      check.onchange = () => { setPicked(c.questions, check.checked); refresh(); };
       const done = c.questions.filter((q) => records[q.id] && records[q.id].last).length;
-      list.append(el("label", {}, check, `${c.title}（正解 ${done}/${c.questions.length}）`));
-    });
+      const summary = el("summary");
+      const rows = c.questions.map((q) => {
+        const box = el("input", { type: "checkbox" });
+        box.onchange = () => { setPicked([q], box.checked); refresh(); };
+        refreshers.push(() => { box.checked = !excluded.has(q.id); });
+        const r = records[q.id];
+        const status = !r ? "未回答" : r.last ? "正解" : "不正解";
+        return el("label", { className: "pick" }, box,
+          el("span", { className: "pick-text" },
+            el("span", { className: "sub", textContent: `${q.id.split("-").pop()}・${status}` }),
+            el("span", { className: "pick-q", textContent: q.question })));
+      });
+      const details = el("details", { open: opened.has(c.id) }, summary, ...rows);
+      details.ontoggle = () => (details.open ? opened.add(c.id) : opened.delete(c.id));
+      refreshers.push(() => {
+        const n = c.questions.filter((q) => !excluded.has(q.id)).length;
+        check.checked = n === c.questions.length;
+        check.indeterminate = n > 0 && n < c.questions.length;
+        summary.textContent = `問題を選ぶ（${n}/${c.questions.length}問を選択中）`;
+      });
+      return el("div", { className: "card" },
+        el("label", { className: "chapter" }, check, `${c.title}（正解 ${done}/${c.questions.length}）`), details);
+    };
 
-    const all_ = el("button", { className: "main", textContent: "はじめる" });
-    all_.onclick = () => start(picked());
-    const weakCount = all.filter(isWeak).length;
-    const weak = el("button", { textContent: `間違えた問題だけ（${weakCount}）`, disabled: !weakCount });
+    const bulk = (text, on) => {
+      const b = el("button", { type: "button", textContent: text });
+      b.onclick = () => { chapters.forEach((c) => setPicked(c.questions, on)); refresh(); };
+      return b;
+    };
+    const random = el("input", { type: "checkbox", checked: shuffled });
+    random.onchange = () => { shuffled = random.checked; };
+
+    const go = el("button", { className: "main" });
+    go.onclick = () => start(picked());
+    const weak = el("button");
     weak.onclick = () => start(picked().filter(isWeak));
+    refreshers.push(() => {
+      const list = picked();
+      const weakCount = list.filter(isWeak).length;
+      go.textContent = list.length ? `はじめる（${list.length}問）` : "問題を選んでください";
+      go.disabled = !list.length;
+      weak.textContent = `間違えた問題だけ（${weakCount}）`;
+      weak.disabled = !weakCount;
+    });
     const reset = el("button", { textContent: "成績を消す" });
     reset.onclick = () => { if (confirm("成績をすべて消しますか？")) { records = {}; save(); home(); } };
 
     app.replaceChildren(
-      list,
+      el("div", { className: "row bulk" }, bulk("すべて選ぶ", true), bulk("すべて外す", false)),
+      ...chapters.map(chapterCard),
       el("label", {}, random, "問題の順番をシャッフルする"),
-      el("div", { className: "row" }, all_, weak, reset),
+      el("div", { className: "row" }, weak, reset),
+      el("div", { className: "row actions" }, go),
     );
+    refresh();
+    window.scrollTo(0, 0);
   }
 
   // ---- 出題画面 ----
@@ -134,7 +180,7 @@
   function result(questions, wrong) {
     const retry = el("button", { className: "main", textContent: "間違えた問題をもう一度", disabled: !wrong.length });
     retry.onclick = () => quiz(shuffle(wrong));
-    const back = el("button", { textContent: "章の選択へ" });
+    const back = el("button", { textContent: "問題の選択へ" });
     back.onclick = home;
     app.replaceChildren(
       el("div", { className: "card" },

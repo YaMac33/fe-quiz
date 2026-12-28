@@ -26,6 +26,17 @@ button.main{background:var(--accent);border-color:var(--accent);color:var(--bg);
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
 label{display:flex;gap:8px;align-items:center}
 input[type=text]{width:100%;margin-top:8px}
+input[type=checkbox]{flex:none;width:20px;height:20px;margin:0}
+button.main:disabled{opacity:.5}
+.bulk{margin:0 0 12px}
+.chapter{font-weight:600}
+summary{cursor:pointer;padding:8px 0}
+.card>details{margin-top:4px}
+.pick{padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.pick-text{min-width:0}
+.pick-text>.sub{display:block}
+.pick-q{white-space:pre-wrap;overflow-wrap:anywhere}
+.actions{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 0}
 </style>
 </head>
 <body>

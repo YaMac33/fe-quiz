@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FEクイズ</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1b1f24;--sub:#5b6470;--line:#d9dde3;--accent:#1f6feb;--ok:#1a7f37;--ng:#c62828}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1216;--card:#191d23;--fg:#e8eaed;--sub:#9aa3ad;--line:#323842;--accent:#6ea8ff;--ok:#57c26d;--ng:#ff7b72}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:1.3rem;margin:8px 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.sub{color:var(--sub);font-size:.85rem}
+.q{font-weight:600;white-space:pre-wrap}
+button,input[type=text]{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:1}
+button.main{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
+.opt{display:block;width:100%;text-align:left;margin-top:8px}
+.ok{border-color:var(--ok)!important;border-width:2px!important}
+.ng{border-color:var(--ng)!important;border-width:2px!important}
+.verdict{font-weight:700}
+.explain{white-space:pre-wrap}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+label{display:flex;gap:8px;align-items:center}
+input[type=text]{width:100%;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>FEクイズ</h1>
+<div id="app"><noscript>JavaScriptを有効にしてください。</noscript></div>
+</main>
+<script src="data/manifest.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

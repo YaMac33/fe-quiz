@@ -2,4 +2,5 @@
 window.QUIZ_FILES = [
   "ch01-radix-shift.js",
   "ch01-radix-shift-2.js",
+  "ch01-float-normalize.js",
 ];
